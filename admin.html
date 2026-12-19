@@ -69,7 +69,7 @@ label{display:block;font-weight:700;font-size:14px;margin:14px 0 5px}
 .demo{background:var(--acc);color:var(--on-acc);font-size:13px;text-align:center;padding:6px 10px;margin:0 -14px}
 footer{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
 footer button{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:13px}
-.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));inset-inline:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;text-align:center;z-index:30}
+.sw{position:relative;display:inline-block;width:52px;height:30px;flex:none}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#ccc;border-radius:999px;transition:.2s;cursor:pointer}.sw span:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;inset-inline-start:3px;transition:.2s}.sw input:checked+span{background:#128C4A}.sw input:checked+span:before{transform:translateX(-22px)}.nego{display:inline-block;background:#128C4A;color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-inline-start:8px;vertical-align:middle}.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));inset-inline:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;text-align:center;z-index:30}
 </style>
 </head>
 <body>
@@ -100,11 +100,12 @@ function grid(){var q=document.getElementById("q"),g=document.getElementById("gr
 var o=ads.filter(function(x){return x.st==="ok"&&(cat==="الكل"||x.c===cat)&&(!s||(x.n+x.d+x.c).indexOf(s)>-1)});
 o.sort(function(a,b){return m==="a"?a.p-b.p:m==="d"?b.p-a.p:b.ts-a.ts});
 document.getElementById("cnt").textContent=o.length+" إعلان";
-g.innerHTML=!ready?'<div class="empty">بحمّل الإعلانات...</div>':o.length?o.map(function(x){var c=ci(x.c);return'<button class="ad" data-a="open" data-v="'+x.id+'"><div class="pic" style="'+pic(x)+'">'+(x.ph.length?'':c[1])+'<span class="badge'+(x.s==="زي الجديد"||x.s==="جديد"?" new":"")+'">'+esc(x.s)+'</span>'+(x.ph.length>1?'<span class="nph">'+x.ph.length+' صور</span>':'')+'</div><div class="body"><h2>'+esc(x.n)+'</h2><div class="price">'+esc(x.p)+' <small>جنيه</small></div><div class="meta">'+esc(x.a)+' - '+ago(x.ts)+'</div></div></button>'}).join(""):'<div class="empty">مفيش إعلانات مطابقة. جرّب تصنيف أو كلمة تانية.</div>'}
+g.innerHTML=!ready?'<div class="empty">بحمّل الإعلانات...</div>':o.length?o.map(function(x){var c=ci(x.c);return'<button class="ad" data-a="open" data-v="'+x.id+'"><div class="pic" style="'+pic(x)+'">'+(x.ph.length?'':c[1])+'<span class="badge'+(x.s==="زي الجديد"||x.s==="جديد"?" new":"")+'">'+esc(x.s)+'</span>'+(x.ph.length>1?'<span class="nph">'+x.ph.length+' صور</span>':'')+'</div><div class="body"><h2>'+esc(x.n)+'</h2><div class="price">'+esc(x.p)+' <small>جنيه</small>'+(x.ng?'<span class="nego">قابل للتفاوض</span>':'')+'</div><div class="meta">'+esc(x.a)+' - '+ago(x.ts)+'</div></div></button>'}).join(""):'<div class="empty">مفيش إعلانات مطابقة. جرّب تصنيف أو كلمة تانية.</div>'}
 function addV(){return'<div class="panel"><h2>أضف إعلانك</h2><div class="hint">هيظهر في السوق بعد ما صاحب السوق يراجعه ويوافق عليه.</div>'
 +'<label>اسم الحاجة</label><input id="f_n" maxlength="70" placeholder="مثال: بوتاجاز 5 شعلة">'
 +'<label>وصف قصير</label><textarea id="f_d" maxlength="400" placeholder="الحالة، مدة الاستعمال، أي عيوب..."></textarea>'
 +'<label>السعر بالجنيه</label><input id="f_p" type="number" inputmode="numeric" min="0">'
++'<div style="display:flex;align-items:center;gap:12px;margin-top:14px"><label class="sw"><input type="checkbox" id="f_ng"><span></span></label><b>السعر قابل للتفاوض</b></div>'
 +'<label>حالة الحاجة</label><select id="f_s">'+CON.map(function(c,i){return'<option'+(i===2?' selected':'')+'>'+c+'</option>'}).join("")+'</select>'
 +'<label>رقم موبايلك</label><input id="f_t" type="tel" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx">'
 +'<label>صور الحاجة (لحد 4 صور)</label><input id="f_ph" type="file" accept="image/*" multiple><div class="thumbs" id="thumbs"></div>'
@@ -115,13 +116,13 @@ function submit(){var v=function(i){return document.getElementById(i).value.trim
 var n=v("f_n"),p=v("f_p"),t=v("f_t");
 if(!n)return er.textContent="اكتب اسم الحاجة.";if(p===""||+p<0)return er.textContent="اكتب السعر.";
 if(!/^01\d{9}$/.test(t))return er.textContent="رقم الموبايل لازم يبقى 11 رقم ويبدأ بـ 01.";
-var dc={n:n,d:v("f_d"),p:+p,s:v("f_s"),by:"",a:"",t:t,c:"",st:"wait",ph:pics.slice(),ts:Date.now()};if(JSON.stringify(dc).length>900000)return er.textContent="الصور كبيرة، قلل عددها.";var bt=document.querySelector('[data-a="submit"]');bt.disabled=true;er.textContent="";window.fb.add(dc).then(function(){pics=[];view="shop";cat="الكل";show();grid();window.scrollTo(0,0);toast("وصل إعلانك، هيظهر بعد موافقة صاحب السوق")}).catch(function(){bt.disabled=false;er.textContent="حصل خطأ في الإرسال. جرّب تاني."})}
+var dc={n:n,d:v("f_d"),p:+p,s:v("f_s"),by:"",a:"",t:t,c:"",st:"wait",ng:document.getElementById("f_ng").checked,ph:pics.slice(),ts:Date.now()};if(JSON.stringify(dc).length>900000)return er.textContent="الصور كبيرة، قلل عددها.";var bt=document.querySelector('[data-a="submit"]');bt.disabled=true;er.textContent="";window.fb.add(dc).then(function(){pics=[];view="shop";cat="الكل";show();grid();window.scrollTo(0,0);toast("وصل إعلانك، هيظهر بعد موافقة صاحب السوق")}).catch(function(){bt.disabled=false;er.textContent="حصل خطأ في الإرسال. جرّب تاني."})}
 function loginV(){return'<div class="panel"><h2>دخول المشرف</h2><div class="hint">الدخول بحساب جوجل الخاص بصاحب السوق بس.</div><div class="err" id="err"></div><button class="btn full" data-a="login">دخول بحساب جوجل</button></div>'}
 function adminV(){var w=ads.filter(function(x){return x.st==="wait"}),o=ads.filter(function(x){return x.st==="ok"}),L=tab==="wait"?w:o;
 return'<div class="row" style="margin-top:16px"><b>لوحة المشرف</b><button class="btn ghost" data-a="logout">خروج</button></div><div class="tabs"><button class="tab" aria-pressed="'+(tab==="wait")+'" data-a="tab" data-v="wait">في الانتظار ('+w.length+')</button><button class="tab" aria-pressed="'+(tab==="ok")+'" data-a="tab" data-v="ok">المنشورة ('+o.length+')</button></div>'
 +(L.length?L.map(item).join(""):'<div class="empty">'+(tab==="wait"?"مفيش إعلانات مستنية مراجعة.":"مفيش إعلانات منشورة.")+'</div>')}
 function item(x){var c=ci(x.c);
-return'<div class="item"><h3>'+esc(x.n)+'</h3><div class="price">'+esc(x.p)+' <small>جنيه</small></div>'
+return'<div class="item"><h3>'+esc(x.n)+'</h3><div class="price">'+esc(x.p)+' <small>جنيه</small>'+(x.ng?'<span class="nego">قابل للتفاوض</span>':'')+'</div>'
 +(x.ph.length?'<div class="strip">'+x.ph.map(function(p){return'<div style="background-image:url('+p+')"></div>'}).join("")+'</div>':'')
 +'<div class="kv"><b>الوصف:</b> '+esc(x.d||"-")+'</div><div class="kv"><b>الحالة:</b> '+esc(x.s)+'</div><div class="kv"><b>رقم البائع:</b> <span dir="ltr">'+esc(x.t)+'</span></div><div class="kv"><b>وصل:</b> '+ago(x.ts)+'</div>'
 +'<div class="acts"><select data-id="'+x.id+'" aria-label="التصنيف"><option value="">اختار التصنيف...</option>'+CATS.map(function(k){return'<option'+(k[0]===x.c?' selected':'')+'>'+k[0]+'</option>'}).join("")+'</select>'
@@ -131,7 +132,7 @@ function pick(id){var s=document.querySelector('select[data-id="'+id+'"]');retur
 function openAd(id){var x=find(id);if(!x)return;var c=ci(x.c);
 layer.innerHTML='<div class="ov" data-a="close"><div class="sheet" role="dialog" aria-modal="true"><div class="row"><b>'+esc(c[1]+" "+(x.c||""))+'</b><button class="btn ghost" data-a="close">إغلاق</button></div>'
 +'<div class="strip">'+(x.ph.length?x.ph.map(function(p){return'<div style="background-image:url('+p+')"></div>'}).join(""):'<div style="background:'+c[2]+'">'+c[1]+'</div>')+'</div>'
-+'<h2 style="margin:6px 0">'+esc(x.n)+'</h2><div class="price">'+esc(x.p)+' <small>جنيه</small></div>'
++'<h2 style="margin:6px 0">'+esc(x.n)+'</h2><div class="price">'+esc(x.p)+' <small>جنيه</small>'+(x.ng?'<span class="nego">قابل للتفاوض</span>':'')+'</div>'
 +'<div class="kv"><b>الحالة:</b> '+esc(x.s)+'</div><div class="kv"><b>تاريخ النشر:</b> '+ago(x.ts)+'</div>'
 +(x.d?'<p>'+esc(x.d)+'</p>':'')+'<div style="display:flex;gap:10px;margin-top:14px"><a class="btn full" style="text-align:center;text-decoration:none;background:#128C4A;color:#fff;font-size:17px" href="tel:+2'+esc(x.t)+'">📞 اتصال<br><span dir="ltr">'+esc(x.t)+'</span></a><a class="btn full" style="text-align:center;text-decoration:none;background:#25D366;color:#fff;font-size:17px" target="_blank" rel="noopener" href="https://wa.me/2'+esc(x.t)+'?text='+encodeURIComponent("السلام عليكم، أنا جاي من موقع سوق جردو، ومهتم بشراء «"+x.n+"» المعروض بسعر "+x.p+" جنيه. لسه متاح؟")+'">💬 واتساب<br><span dir="ltr">'+esc(x.t)+'</span></a></div></div></div>'}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
