@@ -135,7 +135,7 @@ layer.innerHTML='<div class="ov" data-a="close"><div class="sheet" role="dialog"
 +'<div class="strip">'+(x.ph.length?x.ph.map(function(p){return'<div style="background-image:url('+p+')"></div>'}).join(""):'<div style="background:'+c[2]+'">'+c[1]+'</div>')+'</div>'
 +'<h2 style="margin:6px 0">'+esc(x.n)+'</h2><div class="price">'+esc(x.p)+' <small>جنيه</small></div>'
 +'<div class="kv"><b>الحالة:</b> '+esc(x.s)+'</div><div class="kv"><b>المنطقة:</b> '+esc(x.a||"-")+'</div><div class="kv"><b>البائع:</b> '+esc(x.by||"-")+'</div><div class="kv"><b>تاريخ النشر:</b> '+ago(x.ts)+'</div>'
-+(x.d?'<p>'+esc(x.d)+'</p>':'')+'<div id="ph"><button class="btn full" data-a="phone" data-v="'+x.id+'">اعرض رقم البائع</button></div></div></div>'}
++(x.d?'<p>'+esc(x.d)+'</p>':'')+'<div style="display:flex;gap:10px;margin-top:14px"><a class="btn full" style="text-align:center;text-decoration:none;background:#128C4A;color:#fff;font-size:17px" href="tel:+2'+esc(x.t)+'">📞 اتصال<br><span dir="ltr">'+esc(x.t)+'</span></a><a class="btn full" style="text-align:center;text-decoration:none;background:#25D366;color:#fff;font-size:17px" target="_blank" rel="noopener" href="https://wa.me/2'+esc(x.t)+'?text='+encodeURIComponent("السلام عليكم، أنا جاي من موقع سوق جردو، ومهتم بشراء «"+x.n+"» المعروض بسعر "+x.p+" جنيه. لسه متاح؟")+'">💬 واتساب<br><span dir="ltr">'+esc(x.t)+'</span></a></div></div></div>'}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
 if(a==="close"){if(e.target.closest(".sheet")&&!e.target.closest("button"))return;layer.innerHTML="";return}
 if(a==="nav"){view=view==="shop"?"add":"shop";pics=[];show();if(view==="shop")grid();window.scrollTo(0,0)}
