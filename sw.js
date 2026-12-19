@@ -1,6 +1,6 @@
 // Souq Gerdo service worker: caches the app shell only.
 // Firebase/Firestore traffic is never cached.
-const CACHE = "gerdo-shell-v1";
+const CACHE = "gerdo-shell-v2";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "manifest.json", "icon.svg", "icon-192.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
