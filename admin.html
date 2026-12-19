@@ -90,7 +90,7 @@ function ci(c){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===c)return CATS[i];re
 var ads=[],ready=false;
 function save(){}
 function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
-function ago(ts){var h=Math.floor((Date.now()-ts)/36e5);return h<1?"من شوية":h<24?"من "+h+" ساعة":Math.floor(h/24)===1?"إمبارح":"من "+Math.floor(h/24)+" أيام"}
+function ago(ts){var m=Math.floor((Date.now()-ts)/6e4);if(m<1)return"الآن";if(m===1)return"من دقيقة";if(m===2)return"من دقيقتين";if(m<11)return"من "+m+" دقائق";if(m<60)return"من "+m+" دقيقة";var h=Math.floor(m/60);if(h===1)return"من ساعة";if(h===2)return"من ساعتين";if(h<11)return"من "+h+" ساعات";if(h<24)return"من "+h+" ساعة";var d=Math.floor(h/24);if(d===1)return"من يوم";if(d===2)return"من يومين";if(d<11)return"من "+d+" أيام";return"من "+d+" يوم"}
 function pic(x){var c=ci(x.c);return x.ph&&x.ph.length?'background-image:url('+x.ph[0]+')':'background:'+c[2]}
 function show(){nav.textContent=view==="shop"?"+ أضف إعلانك":"السوق";nav.style.display=(view==="admin")?"none":"";
 app.innerHTML=view==="shop"?shopV():view==="add"?addV():view==="login"?loginV():adminV()}
