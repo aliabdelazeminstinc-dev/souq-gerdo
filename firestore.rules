@@ -1,0 +1,42 @@
+rules_version = '2';
+// Souq Gerdo - Firestore security rules.
+// Deploy BEFORE publishing the new site files: the new client sends
+// serverTimestamp() for ts and a seller-suggested category in c,
+// which the previously published rules would reject.
+// Firebase console > Firestore Database > Rules > paste > Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'aliabdelazeminstinc@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function validNew() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['n','d','p','s','by','a','t','c','st','ph','ts','ng'])
+        && d.n is string && d.n.size() > 0 && d.n.size() <= 70
+        && d.d is string && d.d.size() <= 400
+        && d.p is number && d.p >= 0 && d.p <= 10000000
+        && d.s in ['جديد','زي الجديد','مستعمل','مكسور / محتاج صيانة']
+        && d.by is string && d.by.size() <= 30
+        && d.a is string && d.a.size() <= 30
+        && d.t is string && d.t.matches('^01[0-9]{9}$')
+        && d.c in ['', 'أساس','أجهزة كهربائية','موبايلات','عدد وأدوات',
+                   'موتوسيكلات ومركبات','مواشي وطيور','حاجات تانية']
+        && d.st == 'wait'
+        && d.ph is list && d.ph.size() <= 4
+        && d.ts == request.time
+        && d.ng is bool;
+    }
+
+    match /ads/{id} {
+      // Public sees approved ads only; pending ads (with phone numbers)
+      // are readable by the admin alone.
+      allow read: if resource.data.st == 'ok' || isAdmin();
+      allow create: if validNew();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
